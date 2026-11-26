@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's playbook, confident and clear, game-day energy without noise
+   IDEA: the laminated play sheet on a sideline clipboard, a field you can run
+   PICTURE: the live animated field with a stadium scoreboard above it, plus a wall of small play diagrams
+   COLOUR and TYPE: turf green field and band, white chalk, amber ball accent; Barlow Condensed titles, Barlow body
+   LAYOUT: green band with game/playbook tabs, field left (sticky), play calls or play grid right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4ef,#0e1611);--ink:light-dark(#121a14,#e6ece5);--mute:light-dark(#566354,#9eac9b);
+--card:light-dark(#ffffff,#162019);--line:light-dark(#d9dfd5,#27362c);--acc:light-dark(#1d6b3a,#86d6a0);--accbg:light-dark(#e2f1e6,#1c3324);--turf:#1d4f2e;--amber:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+.band{background:var(--turf);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) clamp(18px,3vw,32px);
+background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.07) 79px 81px)}
+.band h1{font-size:clamp(36px,6vw,52px)}
+.band p{margin:6px 0 0;color:#cfe6d6;font-size:17px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;align-items:start}
+.viewer{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.viewer h2{font-size:32px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accbg);color:var(--acc);font-weight:500}
+.chip.g{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.desc{color:var(--mute);margin:0 0 12px;font-size:15.5px;min-height:3.1em}
+#fld{display:block;width:100%;border-radius:10px;background:var(--turf)}
+.ctrl{display:flex;align-items:center;gap:8px;margin-top:12px}
+button{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctrl #lbl[aria-pressed=false]{color:var(--mute)}
+.ctrl .main{background:var(--acc);color:var(--card);border-color:var(--acc);min-width:96px}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.listhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.listhead h2{font-size:28px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px;gap:6px;border-radius:12px;min-height:0;height:auto}
+.card svg{display:block;width:100%;height:auto;border-radius:8px}
+.card b{font:600 18px/1.1 "Barlow Condensed",sans-serif}
+.card small{color:var(--mute);font-size:13px;margin-top:-4px}
+.card.on{border:2px solid var(--acc);padding:7px}
+.sec{grid-column:1/-1;font:600 15px Barlow,sans-serif;color:var(--mute);margin:10px 0 0}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.viewer{position:static}}
+@media(max-width:520px){.ctrl{flex-wrap:wrap}.ctrl input{flex-basis:100%;order:5}.ctrl .main{flex:1}}
+.bandrow{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.tabs{display:flex;gap:6px}.tabs button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.tabs button.on{background:#fff;color:var(--turf);border-color:#fff}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#0f1a13;color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;gap:8px}
+.team{display:flex;align-items:center;gap:10px;font:600 15px Barlow,sans-serif}.team.cpu{justify-content:flex-end}
+.team b{font:600 40px/1 "Barlow Condensed",sans-serif}
+.team .tn{display:inline-flex;align-items:center;gap:6px}.team .tn::before{content:"";width:10px;height:28px;border-radius:3px;background:var(--c)}
+.pos{width:14px;height:9px;border-radius:50%;background:#8a5a2b;box-shadow:0 0 0 1.5px #fff;visibility:hidden}.pos.on{visibility:visible}
+.mid{text-align:center;display:flex;flex-direction:column;gap:1px}.mid b{font:600 22px/1.1 "Barlow Condensed",sans-serif;color:#FAC775}
+.mid span{font-size:13px;color:#cfe0d3;white-space:nowrap}
+.gres{margin:10px 0 0;font-weight:500;min-height:1.6em}
+.gres small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.special{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.special button{border-color:var(--acc)}
+.callgrid .card b{font-size:17px}
+.callgrid.busy{opacity:.45;pointer-events:none}
+#log{margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+#log li{padding:7px 0;border-top:1px solid var(--line)}#log li b{color:var(--ink);font-weight:500}
+.over{background:var(--accbg);border-radius:12px;padding:16px;margin-bottom:14px}
+.over h3{font-size:28px;margin-bottom:6px}
+.newg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+select{font:500 15px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+[hidden]{display:none!important}
+.booth{display:flex;gap:10px;align-items:flex-start;background:#0f1a13;color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px}
+.booth>div{flex:1}.booth p{margin:0;line-height:1.4}#pbp{font-weight:500;font-size:15.5px}#clr{color:#b9d3bf;font-size:14.5px;margin-top:3px}#clr:empty{display:none}
+.booth button{background:transparent;color:#cfe0d3;border-color:rgba(255,255,255,.3);min-height:36px;font-size:13px;padding:0 10px;flex:none}.booth button[aria-pressed=true]{background:#FAC775;color:#3a2a06;border-color:#FAC775}
+.stage{position:relative}#cv3{display:none;width:100%;border-radius:10px}.stage.d3 #cv3{display:block}.stage.d3 #fld{display:none}
+.ban3{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;background:#FAEEDA;color:#633806;border:1px solid #BA7517;border-radius:8px;padding:8px 16px;font:600 19px "Barlow Condensed",sans-serif;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.stage.d3 .ban3.show{display:block}
+.sub{font-size:20px;margin:16px 0 8px}.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.seg.lv{flex-wrap:wrap}.seg.lv button{flex:1}
+button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tbtn{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;height:auto}
+.tbtn>i{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.tbtn b{display:block;font-weight:600;line-height:1.2}.tbtn small{color:var(--mute);font-size:13px}
+.tbtn.on{border:2px solid var(--acc);padding:7px 9px;background:var(--accbg)}
+#bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px;align-items:start}.rnd{margin-bottom:18px}.rnd h3{font-size:20px;margin-bottom:6px}
+.mt{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.mt.um{border:2px solid var(--acc)}
+.tm{display:flex;align-items:center;gap:8px;color:var(--mute)}.tm.w{color:var(--ink);font-weight:600}.tm.me{color:var(--acc)}
+.tm i{width:12px;height:12px;border-radius:50%;flex:none}.tm b{margin-left:auto;font-variant-numeric:tabular-nums}
+.sd{font-size:12px;color:var(--mute);min-width:1em;text-align:right}
+.bye,.cf{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band"><div class="bandrow"><div><h1>Call the play</h1><p>Pick a team, choose your level, and call every snap through the playoffs.</p></div>
+<div class="tabs" role="tablist"><button id="tGame" class="on" role="tab" aria-selected="true">Play a game</button><button id="tBook" role="tab" aria-selected="false">Playbook</button></div></div></header>
+<main class="wrap">
+<section class="viewer" id="viewer" aria-live="polite">
+<div id="gHead"><div class="sb">
+<div class="team you" id="sbY" style="--c:#378ADD"><span class="tn" id="nY">You</span><b id="sYou">0</b><i class="pos" id="pYou"></i></div>
+<div class="mid"><b id="sQ">Q1 · 3:00</b><span id="sDD">1st & 10</span><span id="sBall">Ball on your 25</span></div>
+<div class="team cpu" id="sbC" style="--c:#E24B4A"><i class="pos" id="pCpu"></i><b id="sCpu">0</b><span class="tn" id="nC">CPU</span></div></div></div>
+<div id="pHead" hidden><h2 id="pname">Inside zone</h2>
+<div class="meta"><span class="chip" id="pcat">Run</span><span class="chip g" id="pform">Singleback</span><span class="chip g" id="pnum">1 of 42</span></div>
+<p class="desc" id="pdesc"></p></div>
+<div class="stage" id="stage"><div class="ban3" id="ban3" aria-hidden="true"></div>
+<svg id="fld" viewBox="0 -112 380 412" role="img" aria-label="Football field">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round"/></marker>
+<marker id="bk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M5 0L5 10" fill="none" stroke="context-stroke" stroke-width="2"/></marker>
+<clipPath id="clip"><rect x="0" y="-112" width="380" height="412"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect x="0" y="-112" width="380" height="412" fill="#2E6B3A"/>
+<g id="world"><g id="turf"></g><g id="routes"></g><g id="def"></g><g id="off"></g>
+<polygon id="burst" opacity="0" points="0,-16 4,-5 15,-6 6,1 11,12 0,5 -11,12 -6,1 -15,-6 -4,-5" fill="#FAC775" stroke="#fff" stroke-width="1.2"/>
+<ellipse id="shadow" rx="4.5" ry="2" fill="#000" opacity=".3"/><ellipse id="ball" rx="5.5" ry="3.5" fill="#7A4A1F" stroke="#fff" stroke-width="1"/></g></g>
+<g id="ban" opacity="0" style="transition:opacity .3s"><rect x="40" y="-100" width="300" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517"/><text id="bantx" x="190" y="-76" text-anchor="middle" dominant-baseline="central" fill="#633806" font-size="18" font-weight="600" font-family="Barlow Condensed,sans-serif"></text></g>
+</svg>
+</div>
+<div class="booth" id="booth"><div><p id="pbp">Pick a team and kick off.</p><p id="clr"></p></div><button id="voice" aria-pressed="false">Voice off</button></div>
+<p class="gres" id="gRes"></p>
+<div class="ctrl">
+<button id="prev" aria-label="Previous play">‹</button>
+<button id="playBtn" class="main">Play</button>
+<input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scrub through the play">
+<button id="skip" hidden>Skip</button>
+<button id="spd" aria-label="Playback speed">1x</button>
+<button id="lbl" aria-pressed="true" aria-label="Show position labels">Labels</button>
+<button id="v3d">2D</button>
+<button id="next" aria-label="Next play">›</button>
+</div>
+<div class="legend">
+<span><i class="dot" id="lgY" style="background:#185FA5"></i>Your team</span><span><i class="dot" id="lgC" style="background:#A32D2D"></i>Opponent</span>
+<span><i class="dot" style="background:#185FA5;box-shadow:0 0 0 2.5px #EF9F27"></i>Has the ball</span>
+<span><i style="width:16px;height:3px;background:#85B7EB;display:inline-block"></i>Line of scrimmage</span>
+<span><i style="width:16px;height:3px;background:#FAC775;display:inline-block"></i>First down</span>
+<span><i style="width:16px;height:0;border-top:3px dashed #F09595;display:inline-block"></i>Blitz</span><span><i style="width:16px;height:0;border-top:3px dotted #F09595;display:inline-block"></i>Coverage drop</span>
+</div>
+</section>
+<section id="gPane">
+<div id="setup">
+<div id="contBox" class="over" hidden><h3>Pick up where you left off</h3><p id="contP" style="margin:0"></p><div class="newg"><button id="contBtn" class="primary">Continue game</button><button id="contDel">Discard save</button></div></div>
+<div class="listhead"><h2>Set up a game</h2><div class="seg" id="modeSeg" role="group" aria-label="Mode"><button data-m="po" class="on">Playoffs</button><button data-m="ex">Exhibition</button></div></div>
+<h3 class="sub">Your team</h3><div id="teamGrid" class="teamgrid"></div>
+<div id="oppWrap" hidden><h3 class="sub">Opponent</h3><div id="oppGrid" class="teamgrid"></div></div>
+<h3 class="sub">Level</h3><div class="seg lv" id="lvlSeg" role="group" aria-label="Level"><button data-l="0">Rookie</button><button data-l="1" class="on">Pro</button><button data-l="2">All-Pro</button><button data-l="3">Legend</button></div>
+<p class="hint" id="lvlDesc"></p>
+<div class="newg"><label for="qlen" style="color:var(--mute);font-size:14px">Quarter length</label><select id="qlen"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option></select><button id="startBtn" class="primary">Start</button></div>
+<p class="note">14 teams, 7 per conference. The top seed in each conference gets a first-round bye, like the real playoffs. Better seeds are tougher opponents, and the level you pick sets how fast and smart the computer plays. Team names are made up.</p>
+</div>
+<div id="bracketBox" hidden><h2 id="bkH" style="font-size:30px;margin-bottom:12px"></h2><div class="newg" id="bkBtns" style="margin:0 0 16px"></div><div id="bracket"></div></div>
+<div id="playArea" hidden>
+<div id="overBox" class="over" hidden><h3 id="overH"></h3><p id="overP" style="margin:0"></p><div class="newg" id="overBtns"></div></div>
+<div class="listhead"><h2 id="callH">Call your play</h2>
+<div class="seg" id="gSeg" role="group" aria-label="Play type"><button data-f="run" class="on">Runs</button><button data-f="pass">Passes</button></div></div>
+<div class="special" id="special"></div>
+<div class="grid callgrid" id="callGrid"></div>
+<h3 style="font-size:22px;margin-top:22px">Game log</h3>
+<ol id="log"></ol>
+<div class="newg"><button id="saveExit">Save and exit</button><button id="quit">Quit game</button></div>
+<p class="note">Each play runs through the simulation: blockers lock on, defenders rush, cover and chase, and ball carriers run until they’re tackled, step out or score. Tackles can be broken and catches contested, so the same call won’t always go the same way.</p>
+</div>
+</section>
+<section id="pbPane" hidden>
+<div class="listhead"><h2>All plays</h2>
+<div class="seg" id="pSeg" role="group" aria-label="Filter plays"><button data-f="all" class="on">All 42</button><button data-f="run">Runs</button><button data-f="pass">Passes</button><button data-f="def">Defense</button></div></div>
+<div class="grid" id="grid"></div>
+<p class="note">Playbook plays all start 1st and 10 at the opponent’s 25 against a 4-3 front, with no luck involved, so each one replays the same way.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/*ENGINE*/
+/*UI*/
+}
+</script>
+</body>
+</html>
