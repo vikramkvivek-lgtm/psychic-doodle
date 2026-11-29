@@ -2,7 +2,7 @@
 
 A football play-calling game that runs in the browser. Pick a team, choose a level, and call every snap through a 14-team playoff bracket, in 3D stadiums with live commentary.
 
-**Play it:** https://vikramkvivek-lgtm.github.io/call-the-play/
+**Play it:** https://vikramkvivek-lgtm.github.io/psychic-doodle/
 
 ## Features
 
