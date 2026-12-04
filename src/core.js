@@ -68,7 +68,7 @@ if(tk)hold=tk.h;else if(ov&&T>=ov.t)hold=ov.type==='int'?{s:'d',i:ov.j}:null;
 else{for(let i=0;i<b.length;i++){const e=b[i];if(T>=e.a&&T<=e.z){hold=e.pbu!==undefined?null:e.dw!==undefined?{s:'d',i:e.dw}:{s:'o',i:e.w};break}
 if(i<b.length-1&&T>e.z&&T<b[i+1].a){hold=null;break}}if(T<b[0].a)hold={s:'o',i:b[0].w}}
 const O=P.o.map((o,i)=>offPos(i,T));
-if(game&&pass&&!tk&&!hot&&T>.16&&T<P.b[0].z&&hold&&hold.i===qb&&hold.s==='o'){const q=O[qb];if(D.some((p,j)=>!(stun[j]>T)&&Math.hypot(p[0]-q[0],p[1]-q[1])<34)){hot=1;if(rng()<.6){const A=q,f0=T+.1,B=offPos(LE.w,f0);
+if(game&&pass&&!P.manual&&!tk&&!hot&&T>.16&&T<P.b[0].z&&hold&&hold.i===qb&&hold.s==='o'){const q=O[qb];if(D.some((p,j)=>!(stun[j]>T)&&Math.hypot(p[0]-q[0],p[1]-q[1])<34)){hot=1;if(rng()<.6){const A=q,f0=T+.1,B=offPos(LE.w,f0);
 const f=Math.max(.05,Math.min(.2,Math.hypot(B[0]-A[0],B[1]-A[1])/1100));P.b[0].z=T;LE.a=T+f;P.hotT=T}}}
 if(hold&&hold.s==='o'&&!tk){const i=hold.i,lt=lastT(P.o[i].p);const qbWait=i===qb&&pass&&T<P.b[0].z;
 const ca=P.b.length>1?LE.a:0,cur=O[i],threat=P.side!=='def'&&!(P.b.length>1&&i===qb)&&!qbWait&&T>ca+(P.b.length>1?.08:.3)&&DEF.some((d,j)=>{const ex=cur[0]-D[j][0],ey=cur[1]-D[j][1];return Math.hypot(ex,ey)<38&&ey>-4});
@@ -125,10 +125,10 @@ else if(fin==='inc'||fin==='pbu'){r={type:'inc',y:0};res='Incomplete · '+(fin==
 else{const h=lf.h;const q=h>=0?lf.o[h]:[0,209];const y=Math.round((209-q[1])/10);r={type:fin==='oob'?'oob':'tackle',y};res=(fin==='oob'?'Out of bounds · ':'Gain of ')+yd(y)}
 if((r.type==='tackle'||r.type==='oob'||r.type==='sack')&&r.y>=10&&opt.togo===undefined)res+=' · first down';
 r.dj=ov?(ov.j??cj):cj;r.broke=Object.keys(broke).length;r.tj=tk?tk.j:-1;r.ci=tk?tk.h.i:(lf.h>=0?lf.h:-1);P.frames=fr;P.res=res;P.r=r;P.tackle=tk?{T:tk.T}:null;return P}
-function makeSnap(oi,di,ball,togo,rng,cfg){cfg=cfg||{spd:1,intM:1,brk:.16,pick:.6};const base=JSON.parse(JSON.stringify(OFF[oi])),dc=DEFS[di];
+function makeSnap(oi,di,ball,togo,rng,cfg,mo){cfg=cfg||{spd:1,intM:1,brk:.16,pick:.6};const base=JSON.parse(JSON.stringify(OFF[oi])),dc=DEFS[di];
 const dk=JSON.parse(JSON.stringify(dc.dk||{})),rush=[];rng=rng||Math.random;
 for(const j in dk){const k=dk[j],e=k[k.length-1];if(typeof e[0]==='string'&&e[0]==='QB'&&rng()<cfg.pick){dk[j]=k.slice(0,2);rush.push(+j)}}
-const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};
+const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};if(mo){delete P.yac;P.rel=mo.rel;if(mo.tgt)P.tgt=mo.tgt;P.manual=1}
 return simulate(finalize(P),{game:1,rng,cfg,goalY:209-(100-ball)*10,ownY:209+ball*10,togo})}
 const OFF=RAW.map(r=>r.mir!==undefined?mir(RAW[r.mir],r):r);
 const PLAYS=[...OFF.map(r=>simulate(finalize(r))),...DEFS.map(dp=>{const base=OFF.find(r=>r.n===dp.vs);const c=JSON.parse(JSON.stringify(base));

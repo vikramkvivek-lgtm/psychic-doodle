@@ -7,6 +7,7 @@ A football play-calling game that runs in the browser. Pick a team, choose a lev
 ## Features
 
 - **Play calling:** call your offense (15 runs, 15 passes) and your defense (12 coverages, blitzes and stunts) against a computer opponent. The game tracks downs, distance, the clock, punts, field goals and overtime.
+- **Throw to anyone:** on pass plays the snap runs in slow motion while you read the field. Every receiver is marked open, tight or covered, and you tap the one you want, on the field or from a list, or throw it away. Hold the ball too long and you risk a sack.
 - **Levels:** Rookie, Pro, All-Pro and Legend. Higher levels bring faster defenders, tighter coverage, and a computer that reads your tendencies.
 - **Playoffs:** 14 teams in two conferences of 7 seeds. The top seed in each conference gets a first-round bye, followed by Wild Card, Divisional, Conference and Championship rounds. Team and player names are made up.
 - **3D:** players have bending knees and elbows, jersey numbers, helmets with facemasks, and real shadows. Each team has its own stadium, with a crowd in team colors, home end zones, a midfield logo and a live scoreboard. Some games are under a dome or at night, or in snow or rain.

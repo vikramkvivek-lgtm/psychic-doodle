@@ -79,6 +79,14 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .newg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 select{font:500 15px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 [hidden]{display:none!important}
+.throwbar{margin-top:10px;background:var(--accbg);border:2px solid var(--acc);border-radius:12px;padding:10px}
+.tb-h{display:block;font:600 18px "Barlow Condensed",sans-serif;margin-bottom:8px}.tb-h small{font:400 13px Barlow,sans-serif;color:var(--mute)}
+#tbBtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#tbBtns button{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:600}
+#tbBtns .od{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}
+#tbBtns button[data-o=open] .od{background:#1D9E75}#tbBtns button[data-o=tight] .od{background:#EF9F27}#tbBtns button[data-o=covered] .od{background:#E24B4A}
+#tbBtns button[data-o=open]{border-color:#1D9E75}#tbBtns .away{color:var(--mute);justify-content:center}
+#manualBtn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .booth{display:flex;gap:10px;align-items:flex-start;background:#0f1a13;color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px}
 .booth>div{flex:1}.booth p{margin:0;line-height:1.4}#pbp{font-weight:500;font-size:15.5px}#clr{color:#b9d3bf;font-size:14.5px;margin-top:3px}#clr:empty{display:none}
 .booth button{background:transparent;color:#cfe0d3;border-color:rgba(255,255,255,.3);min-height:36px;font-size:13px;padding:0 10px;flex:none}.booth button[aria-pressed=true]{background:#FAC775;color:#3a2a06;border-color:#FAC775}
@@ -126,6 +134,7 @@ button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}b
 <g id="ban" opacity="0" style="transition:opacity .3s"><rect x="40" y="-100" width="300" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517"/><text id="bantx" x="190" y="-76" text-anchor="middle" dominant-baseline="central" fill="#633806" font-size="18" font-weight="600" font-family="Barlow Condensed,sans-serif"></text></g>
 </svg>
 </div>
+<div class="throwbar" id="throwBar" hidden><span class="tb-h">Throw to <small>(or tap a receiver on the field)</small></span><div id="tbBtns"></div></div>
 <div class="booth" id="booth"><div><p id="pbp">Pick a team and kick off.</p><p id="clr"></p></div><button id="voice" aria-pressed="false">Voice off</button></div>
 <p class="gres" id="gRes"></p>
 <div class="ctrl">
@@ -161,7 +170,7 @@ button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}b
 <div id="playArea" hidden>
 <div id="overBox" class="over" hidden><h3 id="overH"></h3><p id="overP" style="margin:0"></p><div class="newg" id="overBtns"></div></div>
 <div class="listhead"><h2 id="callH">Call your play</h2>
-<div class="seg" id="gSeg" role="group" aria-label="Play type"><button data-f="run" class="on">Runs</button><button data-f="pass">Passes</button></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="manualBtn" aria-pressed="true" title="Pick your receiver on pass plays">You throw: on</button><div class="seg" id="gSeg" role="group" aria-label="Play type"><button data-f="run" class="on">Runs</button><button data-f="pass">Passes</button></div></div></div>
 <div class="special" id="special"></div>
 <div class="grid callgrid" id="callGrid"></div>
 <h3 style="font-size:22px;margin-top:22px">Game log</h3>

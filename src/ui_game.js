@@ -16,7 +16,8 @@ const FN=['Marcus','Tavon','Darnell','Keegan','Rhett','Malik','Quincy','Dorian',
 const LN=['Okafor','Delgado','Whitfield','Barnes','Cortez','Lindqvist','Mercer','Adebayo','Holloway','Pruitt','Vance','Castellano','Abernathy','Nwosu','Fairbanks','Kowalski','Ridley','Santos','Thibodeaux','Underwood','Varga','Westbrook','Yates','Zamora','Beaumont','Calloway','Dunleavy','Esposito','Fontaine','Garvey','Haddad','Iverson','Jessup','Kincaid','Larkin','Marchetti','Navarro','Oduya','Pendleton','Quarles','Rasmussen','Stroud','Tolliver','Ashby','Brannigan','Coulter','Driscoll','Ellery','Faulk','Gentry'];
 const hsh=(a,b)=>{let h=(a*2654435761+b*40503)>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;return(h^(h>>>16))>>>0};
 const slot=k=>({QB:1,RB:2,FB:3,TE:4,X:5,Z:6,H:7,Y:8,OL0:9,OL1:10,OL2:11,OL3:12,OL4:13})[k]||14;
-const pname=(ti,s)=>{const h=hsh(ti+3,s+11);return FN[h%FN.length]+' '+LN[(h>>>8)%LN.length]};
+const ROS={};function roster(ti){if(ROS[ti])return ROS[ti];const used=new Set(),r={};for(let s=1;s<45;s++){const h=hsh(ti+3,s+11);let k=0,f,l;do{f=FN[(h+k*7)%FN.length];l=LN[((h>>>8)+k*13)%LN.length];k++}while(used.has(l)&&k<80);used.add(l);r[s]=f+' '+l}return ROS[ti]=r}
+const pname=(ti,s)=>roster(ti)[s];
 const oName=(ti,k)=>pname(ti,slot(k)),dName=(ti,j)=>pname(ti,30+j);
 const pk=a=>a[Math.floor(Math.random()*a.length)];
 function commentary(P,c){const r=P.r,ot=c.ot,dt=c.dt,O=TEAMS[ot],D=TEAMS[dt],q=oName(ot,'QB'),pass=P.cat==='pass';
@@ -25,7 +26,7 @@ const tk=r.tj>=0?dName(dt,r.tj):null,dj=r.dj>=0?dName(dt,r.dj):null,y=r.y,ya=Mat
 if(r.type==='td')a=caught?pk([q+' fires to '+car+'... touchdown! '+y+' yards.',car+' hauls it in and takes it the distance. Touchdown, '+O.n+'!']):pk([car+' takes it in! A '+y+'-yard touchdown run.',car+' finds the seam and he is gone. Touchdown!']);
 else if(r.type==='sack')a=pk([tk+' gets home! '+q+' goes down for a loss of '+ya+'.',q+' has nowhere to go and '+tk+' drops him. Sack.']);
 else if(r.type==='int')a=pk(['Picked off! '+dj+' jumps the route and the '+D.n+' take over.','Intercepted by '+dj+'! '+q+' never saw him.']);
-else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
+else if(P.throwAway)a=q+' has nothing open and throws it away.';else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
 else if(r.type==='safety')a=car+' is dragged down in the end zone. That is a safety.';
 else if(r.type==='oob')a=car+' picks up '+y+' and gets out of bounds.';
 else if(caught)a=y>=15?pk([q+' connects with '+car+'! '+y+' yards before '+tk+' brings him down.',car+' makes the grab and turns it upfield for '+y+'.']):q+' hits '+car+' for '+y+'. '+(tk?tk+' makes the tackle.':'');
@@ -34,7 +35,7 @@ else a=y>=15?car+' breaks into the open! '+y+' yards before '+tk+' drags him dow
 const BL=[3,6,7,9],RD=[8,10,11],gain=['tackle','oob','td'].includes(r.type);
 if(r.broke&&gain&&y>3)b='He shook off a tackle there. That is effort.';
 else if(r.type==='sack'&&BL.includes(c.di))b='They brought the pressure and nobody picked it up.';
-else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
+else if(P.throwAway)b='Smart decision. Live to play another down.';else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
 else if(r.type==='td')b=pk(['What a call. The '+O.n+' had them right where they wanted them.','The crowd here at '+c.st.name+' is on its feet.']);
 else if(gain&&c.down===3&&y>=c.togo)b='Huge conversion on third down. That keeps the drive alive.';
 else if(gain&&y>=20)b='That is a chunk play, and it flips the field.';
@@ -74,7 +75,7 @@ $('gRes').textContent=(po?SZ.title+': ':'')+a.c+' '+a.n+' vs '+b.c+' '+b.n+'. Yo
 logL('Kickoff','The '+a.n+' start at their 25.');r3Stadium(std);const wx=std.dome?'Perfect conditions under the dome.':std.wx==='snow'?'Snow is coming down.':std.wx==='rain'?'Rain is falling.':std.night?'A clear night under the lights.':'A clear afternoon.';
 booth('Welcome to '+std.name+(std.home>=0?' in '+std.city:'')+'. '+wx,(po?SZ.title+'. ':'')+'The '+b.c+' '+b.n+' visit the '+a.c+' '+a.n.replace(/^/,'')+'.',true);view('play');render();showIdle()}
 function spot(){const b=GM.ball,side=b<50?GM.poss:other(GM.poss);if(b===50)return'midfield';return tm(side).a+' '+(b<50?b:100-b)}
-function render(){if(!GM)return;save();if(R3.ok)R3.setBoard([TY().a+' '+GM.you+'   '+TC().a+' '+GM.cpu,GM.over?'Final':(GM.q>4?'OT':'Q'+GM.q)+'  '+clk(GM.clock),GM.over?'':ord(GM.down)+' & '+(GM.ball+GM.togo>=100?'goal':GM.togo)]);$('sYou').textContent=GM.you;$('sCpu').textContent=GM.cpu;$('pYou').classList.toggle('on',GM.poss==='you'&&!GM.over);$('pCpu').classList.toggle('on',GM.poss==='cpu'&&!GM.over);
+function render(){if(!GM)return;save();{const mb=$('manualBtn');mb.setAttribute('aria-pressed',manualOn());mb.textContent=manualOn()?'You throw: on':'You throw: off'}if(R3.ok)R3.setBoard([TY().a+' '+GM.you+'   '+TC().a+' '+GM.cpu,GM.over?'Final':(GM.q>4?'OT':'Q'+GM.q)+'  '+clk(GM.clock),GM.over?'':ord(GM.down)+' & '+(GM.ball+GM.togo>=100?'goal':GM.togo)]);$('sYou').textContent=GM.you;$('sCpu').textContent=GM.cpu;$('pYou').classList.toggle('on',GM.poss==='you'&&!GM.over);$('pCpu').classList.toggle('on',GM.poss==='cpu'&&!GM.over);
 $('sQ').textContent=GM.over?'Final'+(GM.q>4?' · OT':''):(GM.q>4?'OT':'Q'+GM.q)+' · '+clk(GM.clock);$('sDD').textContent=GM.over?'':ord(GM.down)+' & '+(GM.ball+GM.togo>=100?'goal':GM.togo);$('sBall').textContent=GM.over?'':'Ball on '+spot();
 const off=GM.poss==='you';$('callH').textContent=GM.over?'Game over':off?'Call your play':'Call your defense';
 $('gSeg').hidden=!off||GM.over;const sp=$('special');sp.innerHTML='';
@@ -123,12 +124,36 @@ function cpuOffense(di){if(Math.random()<smart()){if(BLITZ.includes(di))return p
 const sneak=byName('QB sneak'),short=GM.togo<=2,long=GM.togo>=8;let i=Math.random()<(short?.3:long?.75:.5)?pick(PASSES):pick(RUNS);if(i===sneak&&GM.togo>2)i=pick(RUNS.filter(x=>x!==sneak));return i}
 function cpuDefense(oi){if(Math.random()<smart())return PLAYS[oi].cat==='run'?pick(RUND):(Math.random()<.6?pick(COVER):pick(BLITZ));
 const r=Math.random();if(GM.togo<=3)return r<.5?pick(RUND):r<.8?pick(BLITZ):pick(COVER);if(GM.down===3&&GM.togo>=7)return r<.55?pick(COVER):pick(BLITZ);return r<.5?pick(COVER):r<.75?pick(BLITZ):pick(RUND)}
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let READ=null;const manualOn=()=>GM&&GM.manual!==false;
+function curFrame(){return VP.frames[Math.min(NF(),Math.round(T*NF()))]}
+function openness(f){if(!READ||READ.done)return null;const m={};READ.elig.forEach(i=>{const q=f.o[i];let d=1e9;f.d.forEach(p=>{const x=Math.hypot(p[0]-q[0],p[1]-q[1]);if(x<d)d=x});m[i]=d>26?'open':d>14?'tight':'covered'});READ.last=m;return m}
+const PLBL={X:'WR',Z:'WR',H:'Slot',Y:'Slot',TE:'TE',RB:'RB',FB:'FB'};
+function showThrow(P){const h=READ.elig.map(i=>{const k=P.o[i].k,nm=oName(GM.ty,k).split(' ').pop();return'<button data-i="'+i+'"><i class="od"></i>'+(PLBL[k]||P.o[i].l)+' '+esc(nm)+'</button>'}).join('')+'<button data-i="-1" class="away">Throw it away</button>';
+$('tbBtns').innerHTML=h;$('throwBar').hidden=false;$('skip').hidden=true}
+function hideThrow(){$('throwBar').hidden=true;$('skip').hidden=VIEW!=='play'?true:false;openFn=null;rateF=()=>1;tickHook=null;if(use3D)R3.setOpen(null)}
+function readTick(){if(!READ||READ.done)return;const f=curFrame();if(f.tk||f.h!==READ.qb){READ.done=true;hideThrow();return}
+const m=READ.last||{};document.querySelectorAll('#tbBtns button[data-i]').forEach(b=>{const i=+b.dataset.i;if(i<0)return;b.dataset.o=m[i]||''});
+if(simT>=1.25)throwAway()}
+function doThrow(i){if(!READ||READ.done)return;if(i<0)return throwAway();const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.12,simT);READ.done=true;hideThrow();
+const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:t,tgt:VP.o[i].k});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
+$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;booth(oName(GM.ty,'QB')+' lets it fly for '+oName(GM.ty,P2.o[i].k)+'…','',false)}
+function throwAway(){if(!READ||READ.done)return;READ.done=true;hideThrow();stop();VP.r={type:'inc',y:0,dj:-1,broke:0,tj:-1,ci:-1};VP.res='Incomplete · thrown away';VP.throwAway=1;
+$('bantx').textContent=VP.res;$('ban3').textContent=VP.res;$('ban').setAttribute('opacity',1);$('ban3').classList.add('show');const f=onDone;onDone=null;if(f)setTimeout(f,900)}
+$('tbBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)doThrow(+b.dataset.i)});
+$('stage').addEventListener('pointerdown',e=>{if(!READ||READ.done)return;let i=-1;
+if(use3D)i=R3.pickNear(e.clientX,e.clientY,READ.elig);else{let bd=40;READ.elig.forEach(j=>{const r=offT[j].g.getBoundingClientRect();const d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(d<bd){bd=d;i=j}})}
+if(i>=0){e.preventDefault();doThrow(i)}});
+$('manualBtn').onclick=e=>{if(!GM)return;GM.manual=!manualOn();e.currentTarget.setAttribute('aria-pressed',manualOn());e.currentTarget.textContent=manualOn()?'You throw: on':'You throw: off';save()};
 function snap(oi,di){if(busy||GM.over)return;busy=true;render();const youOff=GM.poss==='you';
-const P=makeSnap(oi,di,GM.ball,GM.togo,Math.random,youOff?cfgO(GM.s):cfgD(GM.s));P.diIdx=di;const ball=GM.ball,togo=GM.ball+GM.togo>=100?100-GM.ball:GM.togo;
+const manual=youOff&&PLAYS[oi].cat==='pass'&&manualOn()&&!RM,seed=(Math.random()*2147483647)|0,cfg=youOff?cfgO(GM.s):cfgD(GM.s);
+const P=manual?makeSnap(oi,di,GM.ball,GM.togo,mulberry(seed),cfg,{rel:9}):makeSnap(oi,di,GM.ball,GM.togo,Math.random,cfg);P.diIdx=di;
+READ=manual?{oi,di,seed,cfg,ball:GM.ball,togo0:GM.togo,qb:P.qb,elig:P.o.map((o,i)=>o.r==='route'?i:-1).filter(i=>i>=0),done:false}:null;const ball=GM.ball,togo=GM.ball+GM.togo>=100?100-GM.ball:GM.togo;
 const a=TY().a,b=TC().a,call=youOff?a+': '+OFF[oi].n+' · '+b+': '+DEFS[di].n:b+': '+OFF[oi].n+' · '+a+': '+DEFS[di].n;
 booth(ord(GM.down)+' and '+(GM.ball+GM.togo>=100?'goal':GM.togo)+' from the '+spot()+'. The '+tm(GM.poss).n+' come out in '+OFF[oi].f.toLowerCase()+'.','',false);
 $('gRes').innerHTML='';const s1=document.createElement('span');s1.textContent='Snap…';const sm=document.createElement('small');sm.textContent=call;$('gRes').append(s1,sm);
-show(P,{ball,togo,oc:youOff?GM.cy:GM.cc,dc:youOff?GM.cc:GM.cy,hideRoutes:!youOff,seed:youOff?0:5,banner:P.res,done:()=>finish(P,call)});
+show(P,{ball,togo,oc:youOff?GM.cy:GM.cc,dc:youOff?GM.cc:GM.cy,hideRoutes:!youOff,seed:youOff?0:5,banner:P.res,done:()=>{const fp=VP;if(READ){READ.done=true;hideThrow();READ=null}finish(fp,call)}});
+if(manual){showThrow(P);openFn=openness;rateF=()=>READ&&!READ.done?.6:1;tickHook=readTick;booth(oName(GM.ty,'QB')+' takes the snap and looks downfield. Pick your receiver.','',false)}
 if(RM){T=1;draw(1);setBtn();const f=onDone;onDone=null;f()}else start()}
 function finish(P,call){const r=P.r,pos=GM.poss,dn=GM.down,tg=GM.togo;let msg=P.res;
 {const ot=pos==='you'?GM.ty:GM.tc,dt=pos==='you'?GM.tc:GM.ty;const cm=commentary(P,{ot,dt,down:dn,togo:tg,ball:GM.ball,di:P.diIdx,st:GM.std});booth(cm[0],cm[1],true)}

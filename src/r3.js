@@ -69,7 +69,7 @@ const G={thigh:cyl(.13,.105,.5),shin:cyl(.1,.075,.48),cleat:new TH.BoxGeometry(.
 torso:cyl(.37,.27,.72,14),pads:new TH.SphereGeometry(.46,16,10),neck:cyl(.1,.11,.16),upper:cyl(.105,.09,.38),fore:cyl(.085,.07,.34),glove:new TH.SphereGeometry(.085,10,8),
 helm:new TH.SphereGeometry(.29,20,16),face:new TH.SphereGeometry(.17,14,10),eye:new TH.SphereGeometry(.03,6,6),bar:cyl(.018,.018,.34,6),vbar:cyl(.018,.018,.2,6),
 stripe:new TH.BoxGeometry(.07,.04,.52),num:new TH.PlaneGeometry(.4,.4),ring:new TH.TorusGeometry(.62,.07,8,28)};
-const ringMat=new TH.MeshBasicMaterial({color:'#EF9F27'});
+const ringMat=new TH.MeshBasicMaterial({color:'#EF9F27'});const OM={open:new TH.MeshBasicMaterial({color:'#3fd19a'}),tight:new TH.MeshBasicMaterial({color:'#FAC775'}),covered:new TH.MeshBasicMaterial({color:'#F07070'})};
 function lblTex(t){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.font='600 40px Barlow, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.65)';x.strokeText(t,64,32);x.fillStyle='#fff';x.fillText(t,64,32);return new TH.CanvasTexture(c)}
 const LT={};const lbl=t=>LT[t]||(LT[t]=new TH.SpriteMaterial({map:lblTex(t),depthTest:false}));
 const NT={};const numMat=n=>{if(NT[n])return NT[n];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='700 92px Barlow Condensed, Arial Narrow, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.35)';x.strokeText(n,64,68);x.fillStyle='#fff';x.fillText(n,64,68);
@@ -90,9 +90,9 @@ const hm=add(G.helm,helmM,0,2.13,-.02);hm.scale.set(1,1.04,1.12);add(G.face,skin
 add(G.eye,mat('#141414'),-.07,2.11,.3,b,false);add(G.eye,mat('#141414'),.07,2.11,.3,b,false);
 for(const y of[2.03,1.96]){const r=add(G.bar,fm,0,y,.31,b,false);r.rotation.z=Math.PI/2}for(const x of[-.08,.08]){add(G.vbar,fm,x,1.99,.315,b,false)}
 if(!def)add(G.stripe,mat('#ffffff',.3),0,2.43,-.02,b,false);
-const ring=new TH.Mesh(G.ring,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;g.add(ring);
+const ring=new TH.Mesh(G.ring,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;g.add(ring);const oring=new TH.Mesh(G.ring,OM.open);oring.rotation.x=-Math.PI/2;oring.position.y=.05;oring.scale.set(1.25,1.25,1.25);oring.visible=false;g.add(oring);
 const sp=new TH.Sprite(lbl(l));sp.scale.set(1.3,.65,1);sp.position.y=3;sp.renderOrder=5;g.add(sp);
-scene.add(g);return{g,b,legs,arms,ring,sp,yaw:def?0:Math.PI,line:LINE.has(l),qb:l==='QB',ph:(seed*1.7)%6.3}}
+scene.add(g);return{g,b,legs,arms,ring,oring,sp,yaw:def?0:Math.PI,line:LINE.has(l),qb:l==='QB',ph:(seed*1.7)%6.3}}
 let offP=[],defP=[],lines=[],fz=Z(209),fxp=0;
 const ballM=new TH.Mesh(new TH.SphereGeometry(.2,16,12),mat('#7A4A1F',.55));ballM.scale.set(1,1,1.65);ballM.castShadow=true;scene.add(ballM);
 const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d');x.translate(64,64);x.beginPath();for(let i=0;i<20;i++){const r=i%2?22:60,a=i*Math.PI/10;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fillStyle='#FAC775';x.fill();x.lineWidth=6;x.strokeStyle='#fff';x.stroke()}
@@ -106,6 +106,8 @@ if(!o.hideRoutes){P.o.forEach((x,i)=>{const st=carryStyle(P,i);path(x.p,st==='ca
 Object.values(P.dk).forEach(k=>path(k,'#F09595',.95,true))}
 const sd=o.seed||0;defP=DEF.map((d,j)=>player(o.dc,SKIN[(j*5+3+sd)%11],d[0],1,j*3+sd));offP=P.o.map((x,i)=>player(o.oc,SKIN[(i*7+1+sd)%11],x.l,0,i*5+sd));setLabels(labels);fz=Z(209);fxp=0}
 function idle(ball,togo){clear();setField(ball,togo);ballM.visible=false;burst.visible=false;fz=Z(209);fxp=0;place();render()}
+function setOpen(m){offP.forEach((p,i)=>{const c=m&&m[i];p.oring.visible=!!c;if(c)p.oring.material=OM[c]})}
+function pickNear(cx,cy,elig){const r=cv.getBoundingClientRect();let best=-1,bd=48;elig.forEach(i=>{const p=offP[i];if(!p)return;const v=p.g.position.clone();v.y=1.1;v.project(cam);const sx=(v.x+1)/2*r.width+r.left,sy=(1-v.y)/2*r.height+r.top;const d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=i}});return best}
 function setLabels(v){[...offP,...defP].forEach(p=>p.sp.visible=v)}
 function pose(p,q,pq,k,defl,down,dive){p.g.position.set(W(q[0]),0,Z(q[1]));const dx=q[0]-pq[0],dz=q[1]-pq[1],sp=Math.hypot(dx,dz);
 if(sp>.6)p.yaw=Math.atan2(dx,dz);else if(k<3)p.yaw=defl;p.b.rotation.y=p.yaw;
@@ -128,6 +130,6 @@ function resize(){const w=stage.clientWidth||380,h=Math.round(w*1.05);renderer.s
 function render(){stepWx();renderer.render(scene,cam)}
 new ResizeObserver(resize).observe(stage);resize();
 setStadium(null);setBoard(['Call the play','','']);
-return{ok:true,setPlay,draw,idle,setLabels,render,setStadium,setBoard}})();
+return{ok:true,setPlay,draw,idle,setLabels,render,setStadium,setBoard,setOpen,pickNear}})();
 let use3D=R3.ok;
 function applyView(){const s=$('stage');s.classList.toggle('d3',use3D);$('v3d').textContent=use3D?'2D':'3D';$('v3d').setAttribute('aria-label',use3D?'Switch to flat 2D view':'Switch to 3D view')}
