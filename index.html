@@ -83,6 +83,9 @@ select{font:500 15px Barlow,sans-serif;min-height:44px;border-radius:10px;border
 .tb-h{display:block;font:600 18px "Barlow Condensed",sans-serif;margin-bottom:8px}.tb-h small{font:400 13px Barlow,sans-serif;color:var(--mute)}
 #tbBtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #tbBtns button{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:600}
+#tbBtns .scr{grid-column:1/-1;justify-content:center;background:var(--acc);color:var(--card);border-color:var(--acc);font-size:17px}#tbBtns .scr:disabled{opacity:.6}
+#tbBtns kbd{margin-left:auto;font:500 11px Barlow,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}#tbBtns .scr kbd{color:inherit;border-color:currentColor;margin-left:8px}
+@media(hover:none){#tbBtns kbd{display:none}}
 #tbBtns .od{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}
 #tbBtns button[data-o=open] .od{background:#1D9E75}#tbBtns button[data-o=tight] .od{background:#EF9F27}#tbBtns button[data-o=covered] .od{background:#E24B4A}
 #tbBtns button[data-o=open]{border-color:#1D9E75}#tbBtns .away{color:var(--mute);justify-content:center}
@@ -134,7 +137,7 @@ button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}b
 <g id="ban" opacity="0" style="transition:opacity .3s"><rect x="40" y="-100" width="300" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517"/><text id="bantx" x="190" y="-76" text-anchor="middle" dominant-baseline="central" fill="#633806" font-size="18" font-weight="600" font-family="Barlow Condensed,sans-serif"></text></g>
 </svg>
 </div>
-<div class="throwbar" id="throwBar" hidden><span class="tb-h">Throw to <small>(or tap a receiver on the field)</small></span><div id="tbBtns"></div></div>
+<div class="throwbar" id="throwBar" hidden><span class="tb-h">Scramble or throw <small>(or tap a receiver on the field)</small></span><div id="tbBtns"></div></div>
 <div class="booth" id="booth"><div><p id="pbp">Pick a team and kick off.</p><p id="clr"></p></div><button id="voice" aria-pressed="false">Voice off</button></div>
 <p class="gres" id="gRes"></p>
 <div class="ctrl">
@@ -336,7 +339,7 @@ P.b[P.b.length-1].z=P.b[P.b.length-1].z??9;return P}
 function simulate(P,opt={}){const game=!!opt.game,rng=opt.rng||Math.random,dt=1/240,TMAX=game?4:2.4,qb=P.qb,pass=P.cat==='pass',rel=pass?P.b[0].z:0;
 const goalY=opt.goalY??-41,ownY=opt.ownY??1e9,cf=opt.cfg||{spd:1,intM:1,brk:.16};
 const D=DEF.map(d=>[d[1],d[2]]),mult=DEF.map(()=>game?(.9+rng()*.2)*cf.spd:1),stun={},broke={};const bS={};
-let cj=-1,hot=0,prevO=null,dyn=null,cv=[0,-1],tk=null,fin=null,endT=null,ov=null,decided=!game||!pass||!!P.fin,cq='';const fr=[];const LE=P.b[P.b.length-1];
+let scrSide=0,relPos=null,cj=-1,hot=0,prevO=null,dyn=null,cv=[0,-1],tk=null,fin=null,endT=null,ov=null,decided=!game||!pass||!!P.fin,cq='';const fr=[];const LE=P.b[P.b.length-1];
 const offPos=(i,T)=>{const o=P.o[i],p=o.p,lt=lastT(p);if(T<=lt||o.r!=='route'||p.length<2)return kf(p,T);
 const a=p[p.length-2],b=p[p.length-1];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const ex=Math.min(90,(T-lt)*SPD*.55);
 return[Math.max(10,Math.min(370,b[0]+dx*ex)),Math.max(-1e4,b[1]+dy*ex)]};
@@ -353,8 +356,10 @@ if(game&&pass&&!P.manual&&!tk&&!hot&&T>.16&&T<P.b[0].z&&hold&&hold.i===qb&&hold.
 const f=Math.max(.05,Math.min(.2,Math.hypot(B[0]-A[0],B[1]-A[1])/1100));P.b[0].z=T;LE.a=T+f;P.hotT=T}}}
 if(hold&&hold.s==='o'&&!tk){const i=hold.i,lt=lastT(P.o[i].p);const qbWait=i===qb&&pass&&T<P.b[0].z;
 const ca=P.b.length>1?LE.a:0,cur=O[i],threat=P.side!=='def'&&!(P.b.length>1&&i===qb)&&!qbWait&&T>ca+(P.b.length>1?.08:.3)&&DEF.some((d,j)=>{const ex=cur[0]-D[j][0],ey=cur[1]-D[j][1];return Math.hypot(ex,ey)<38&&ey>-4});
-if(dyn||threat||(!qbWait&&T>lt&&!(P.b.length>1&&i===qb))){if(!dyn)dyn=prevO?prevO[i].slice():O[i].slice();
-let dx=0,dy=-1;DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey);if(dd<70&&ey>-25){const w=(70-dd)/70;dx+=Math.sign(ex||1)*w*1.3}});
+if(dyn||threat||(i===qb&&P.scr!==undefined&&T>=P.scr)||(!qbWait&&T>lt&&!(P.b.length>1&&i===qb))){if(!dyn)dyn=prevO?prevO[i].slice():O[i].slice();
+let dx=0,dy=-1;if(i===qb&&P.scr!==undefined&&dyn[1]>214&&pass){if(scrSide===0){let l=0,r=0;D.forEach((p,j)=>{if(Math.hypot(p[0]-dyn[0],p[1]-dyn[1])<90){if(p[0]<dyn[0])l++;else r++}});scrSide=l<r?-1:l>r?1:(dyn[0]<190?-1:1)}
+dx=scrSide;dy=-.4;DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey)||1;if(dd<55){const w=(55-dd)/55*1.7;dx+=ex/dd*w;dy+=ey/dd*w}});dy=Math.min(dy,.15);if(Math.abs(dyn[0]-190)>95)dy=-1}
+else DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey);if(dd<70&&ey>-25){const w=(70-dd)/70;dx+=Math.sign(ex||1)*w*1.3}});
 if(dyn[0]<30)dx+=.6;if(dyn[0]>350)dx-=.6;const L=Math.hypot(dx,dy);dx/=L;dy/=L;dyn[0]+=dx*300*dt;dyn[1]+=dy*300*dt;cv=[dx*300,dy*300];O[i]=dyn.slice()}
 else if(prevO){cv=[(O[i][0]-prevO[i][0])/dt,(O[i][1]-prevO[i][1])/dt]}}
 if(tk){P.o.forEach((o,i)=>{O[i]=prevO[i].slice()});O[tk.h.i]=tk.h.s==='o'?tk.pos.slice():O[tk.h.i]}
@@ -362,7 +367,7 @@ else if(fin&&prevO){P.o.forEach((o,i)=>{O[i]=prevO[i].slice()})}
 let C=null;if(hold)C=hold.s==='o'?O[hold.i]:D[hold.i];
 let tg=C,fl=null;
 if(!hold&&!tk){if(ov&&ov.type==='inc'&&T>=ov.t){const A=kf(P.o[qb].p,rel),B=ov.R,ux=B[0]-A[0],uy=B[1]-A[1],L=Math.hypot(ux,uy)||1,f=Math.min(1,(T-ov.t)/.25);fl={g:[B[0]+ux/L*34*f,B[1]+uy/L*34*f],el:(1-f)*10+Math.sin(f*Math.PI)*8};tg=B}
-else{for(let i=0;i<b.length-1;i++){if(T>b[i].z&&T<b[i+1].a){const A=offPos(b[i].w,b[i].z),nx=b[i+1];const B=nx.dw!==undefined?kf(P.dk[nx.dw],nx.a):offPos(nx.w??nx.pbu,nx.a);
+else{for(let i=0;i<b.length-1;i++){if(T>b[i].z&&T<b[i+1].a){const A=b[i].w===qb&&relPos?relPos:offPos(b[i].w,b[i].z),nx=b[i+1];const B=nx.dw!==undefined?kf(P.dk[nx.dw],nx.a):offPos(nx.w??nx.pbu,nx.a);
 const f=(T-b[i].z)/(nx.a-b[i].z),d=Math.hypot(B[0]-A[0],B[1]-A[1]);fl={g:[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],el:Math.sin(f*Math.PI)*Math.min(45,d*.18)};tg=B}}
 const pe=b.find(e=>e.pbu!==undefined);if(pe&&T>=pe.a){const A=kf(P.o[qb].p,rel),B=offPos(pe.pbu,pe.a);const ux=(B[0]-A[0]),uy=(B[1]-A[1]),L=Math.hypot(ux,uy);const f=Math.min(1,(T-pe.a)/.25);
 fl={g:[B[0]+ux/L*34*f,B[1]+uy/L*34*f],el:(1-f)*10+Math.sin(f*Math.PI)*8};tg=fl.g}}}
@@ -371,12 +376,12 @@ DEF.forEach((d,j)=>{if(o.ol&&d[3]!=='d'&&d[3]!=='l')return;const dd=Math.hypot(D
 const st=bS[i];if(st.j>=0){const q=D[st.j],vx=q[0]-st.pos[0],vy=q[1]-st.pos[1],dd=Math.hypot(vx,vy);if(dd>17&&dd<70){const m=Math.min(dd-17,240*dt);st.pos[0]+=vx/dd*m;st.pos[1]+=vy/dd*m}if(o.ol)st.pos[1]=Math.max(st.pos[1],pass?214:165);if(dd<23)held.add(st.j)}O[i]=st.pos.slice()});
 if(tk||fin)Object.keys(bS).forEach(i=>O[i]=prevO[i].slice());
 const blk=P.o.map((o,i)=>o.r==='blk'&&T<=lastT(o.p)?O[i]:null).filter(Boolean),rec=P.o.map((o,i)=>o.r==='route'?O[i]:null).filter(Boolean);
-const released=!(hold&&hold.s==='o'&&hold.i===qb)||T>=(P.sc??9);
+const released=!(hold&&hold.s==='o'&&hold.i===qb)||T>=(P.sc??9);const scrOn=P.scr!==undefined&&T>=P.scr&&hold&&hold.s==='o'&&hold.i===qb,qbPast=scrOn&&O[qb][1]<209;
 DEF.forEach((d,j)=>{const c=D[j];if(tk||fin){if(tk&&j===tk.j){const q=tk.pos;c[0]+=(q[0]+6-c[0])*.2;c[1]+=(q[1]-4-c[1])*.2}return}
 const kk=P.dk[j];if(kk&&T<=lastT(kk)){const q=kf(kk,T);c[0]=q[0];c[1]=q[1]}
 else if(hold&&hold.s==='d'&&hold.i===j){if(ov){let dx=0,dy=1;O.forEach(q=>{const ex=c[0]-q[0],ey=c[1]-q[1],dd=Math.hypot(ex,ey);if(dd<60&&ey<25)dx+=Math.sign(ex||1)*(60-dd)/60*1.2});if(c[0]<30)dx+=.6;if(c[0]>350)dx-=.6;const L=Math.hypot(dx,dy);c[0]+=dx/L*270*dt;c[1]+=dy/L*270*dt}}
 else if(T>=.05&&!(stun[j]>T)){const t=d[3],s=[d[1],d[2]];let to,sp;
-if(!released){if(kk){let best=null,bd=55;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[c[0]+(best[0]-c[0])*.3,c[1]+(best[1]-c[1])*.3]:c.slice();sp=60}
+const relJ=released||(scrOn&&(t==='d'||t==='l'||qbPast));if(!relJ){if(kk){let best=null,bd=55;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[c[0]+(best[0]-c[0])*.3,c[1]+(best[1]-c[1])*.3]:c.slice();sp=60}
 else if(P.dm[j]!==undefined){const m=O[P.dm[j]];to=[m[0]+(m[0]<190?9:-9),m[1]-6];sp=310}
 else if(t==='d'||(P.rush&&P.rush.includes(j))){to=O[qb];sp=t==='d'?110:150}else if(t==='l'){to=pass?[s[0],s[1]-26]:[s[0]+((C||O[qb])[0]-s[0])*.35,s[1]+8];sp=120}
 else{let best=null,bd=110;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[best[0],best[1]-(t==='c'?22:45)]:[s[0],s[1]-(pass?20:-6)];sp=pass?300:90}}
@@ -389,7 +394,7 @@ if(tk&&!endT)endT=tk.T+.14;
 let bp,bel=0,bsh=0;if(fl){bp=fl.g;bel=fl.el;bsh=1}else if(hold){const q=hold.s==='o'?O[hold.i]:D[hold.i];bp=[q[0]+9,q[1]-8]}else bp=[0,0];
 fr.push({o:O.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),d:D.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),b:[+bp[0].toFixed(1),+(bp[1]-bel).toFixed(1),+bp[0].toFixed(1),+bp[1].toFixed(1),bsh],
 h:hold?(hold.s==='o'?hold.i:-2-hold.i):-1,tk:tk?{i:tk.h.i,s:tk.h.s,j:tk.j,age:T-tk.T}:null,st:Object.keys(stun).filter(j=>stun[j]>T).map(Number)});
-prevO=O;
+if(!relPos&&pass&&P.b.length>1&&T>=P.b[0].z&&prevO)relPos=prevO[qb].slice();prevO=O;
 if(!fin&&!tk&&hold&&hold.s==='o'&&C){if(C[1]<goalY-7){fin='td';endT=T}else if(C[0]<5||C[0]>375){fin='oob';endT=T}}
 if(!fin&&ov&&ov.type==='int'&&T>=ov.t+ov.dur){fin='int';endT=T}
 if(!fin&&ov&&ov.type==='inc'&&T>=ov.t+.32){fin='inc';endT=T}
@@ -397,7 +402,7 @@ if(!fin&&P.fin==='int'&&T>=P.b[1].z){fin='int';endT=T}
 if(!fin&&P.fin==='pbu'&&T>=P.b[1].z){fin='pbu';endT=T}
 if(endT!==null&&T>=endT)break;if(T>=TMAX){fin=fin||'time';break}}
 const lf=fr[fr.length-1],yd=n=>Math.abs(n)+' yard'+(Math.abs(n)===1?'':'s');let res='',r={};
-if(tk){const q=tk.pos;const y=Math.round((209-q[1])/10);const sack=tk.h.i===qb&&pass&&tk.T<P.b[0].z+.01;
+if(tk){const q=tk.pos;const y=Math.round((209-q[1])/10);const sack=tk.h.i===qb&&pass&&tk.T<P.b[0].z+.01&&q[1]>=208;
 if(q[1]>ownY){r={type:'safety',y};res='Safety'}else{r={type:sack?'sack':'tackle',y};
 res=sack?'Sack · loss of '+yd(y):(y>0?(pass?'Catch, tackled · ':'Tackled · gain of ')+yd(y):y===0?'Tackled · no gain':'Tackled for a loss of '+yd(y));}}
 else if(fin==='td'){r={type:'td',y:Math.round((209-goalY)/10)};res='Touchdown'}
@@ -409,7 +414,7 @@ r.dj=ov?(ov.j??cj):cj;r.broke=Object.keys(broke).length;r.tj=tk?tk.j:-1;r.ci=tk?
 function makeSnap(oi,di,ball,togo,rng,cfg,mo){cfg=cfg||{spd:1,intM:1,brk:.16,pick:.6};const base=JSON.parse(JSON.stringify(OFF[oi])),dc=DEFS[di];
 const dk=JSON.parse(JSON.stringify(dc.dk||{})),rush=[];rng=rng||Math.random;
 for(const j in dk){const k=dk[j],e=k[k.length-1];if(typeof e[0]==='string'&&e[0]==='QB'&&rng()<cfg.pick){dk[j]=k.slice(0,2);rush.push(+j)}}
-const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};if(mo){delete P.yac;P.rel=mo.rel;if(mo.tgt)P.tgt=mo.tgt;P.manual=1}
+const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};if(mo){delete P.yac;P.rel=mo.rel;if(mo.tgt)P.tgt=mo.tgt;if(mo.scr!==undefined)P.scr=mo.scr;P.manual=1}
 return simulate(finalize(P),{game:1,rng,cfg,goalY:209-(100-ball)*10,ownY:209+ball*10,togo})}
 const OFF=RAW.map(r=>r.mir!==undefined?mir(RAW[r.mir],r):r);
 const PLAYS=[...OFF.map(r=>simulate(finalize(r))),...DEFS.map(dp=>{const base=OFF.find(r=>r.n===dp.vs);const c=JSON.parse(JSON.stringify(base));
@@ -659,7 +664,8 @@ const tk=r.tj>=0?dName(dt,r.tj):null,dj=r.dj>=0?dName(dt,r.dj):null,y=r.y,ya=Mat
 if(r.type==='td')a=caught?pk([q+' fires to '+car+'... touchdown! '+y+' yards.',car+' hauls it in and takes it the distance. Touchdown, '+O.n+'!']):pk([car+' takes it in! A '+y+'-yard touchdown run.',car+' finds the seam and he is gone. Touchdown!']);
 else if(r.type==='sack')a=pk([tk+' gets home! '+q+' goes down for a loss of '+ya+'.',q+' has nowhere to go and '+tk+' drops him. Sack.']);
 else if(r.type==='int')a=pk(['Picked off! '+dj+' jumps the route and the '+D.n+' take over.','Intercepted by '+dj+'! '+q+' never saw him.']);
-else if(P.throwAway)a=q+' has nothing open and throws it away.';else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
+else if(P.throwAway)a=q+' has nothing open and throws it away.';
+else if(P.scr!==undefined&&r.ci===P.qb&&r.type!=='sack')a=y>0?pk([q+' scrambles for '+y+'!',q+' escapes the pocket and picks up '+y+'.']):q+' tries to scramble but '+(tk||'the defense')+' runs him down.';else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
 else if(r.type==='safety')a=car+' is dragged down in the end zone. That is a safety.';
 else if(r.type==='oob')a=car+' picks up '+y+' and gets out of bounds.';
 else if(caught)a=y>=15?pk([q+' connects with '+car+'! '+y+' yards before '+tk+' brings him down.',car+' makes the grab and turns it upfield for '+y+'.']):q+' hits '+car+' for '+y+'. '+(tk?tk+' makes the tackle.':'');
@@ -668,7 +674,7 @@ else a=y>=15?car+' breaks into the open! '+y+' yards before '+tk+' drags him dow
 const BL=[3,6,7,9],RD=[8,10,11],gain=['tackle','oob','td'].includes(r.type);
 if(r.broke&&gain&&y>3)b='He shook off a tackle there. That is effort.';
 else if(r.type==='sack'&&BL.includes(c.di))b='They brought the pressure and nobody picked it up.';
-else if(P.throwAway)b='Smart decision. Live to play another down.';else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
+else if(P.throwAway)b='Smart decision. Live to play another down.';else if(P.scr!==undefined&&r.ci===P.qb&&gain&&y>=5)b='Nothing open downfield, so he used his legs. That is a weapon.';else if(P.scr!==undefined&&r.type==='sack')b='He tried to escape, but the pressure got there first.';else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
 else if(r.type==='td')b=pk(['What a call. The '+O.n+' had them right where they wanted them.','The crowd here at '+c.st.name+' is on its feet.']);
 else if(gain&&c.down===3&&y>=c.togo)b='Huge conversion on third down. That keeps the drive alive.';
 else if(gain&&y>=20)b='That is a chunk play, and it flips the field.';
@@ -678,6 +684,7 @@ else if(gain&&BL.includes(c.di)&&y>=8)b='They blitzed and the ball got out quick
 else if(c.st.wx==='snow'&&Math.random()<.35)b='Footing is tricky out here in the snow.';
 else if(c.st.wx==='rain'&&Math.random()<.35)b='Wet ball tonight. Ball security is everything.';
 else if(gain&&c.ball+y>=80&&c.ball<80)b='And now the '+O.n+' are in the red zone.';
+else if(!gain||y<=0)b=pk(['Credit the defense on that one.','That one goes to the '+D.n+'.','They will need a better call next down.']);
 else b=pk(['Good execution up front.','Nothing fancy, just sound football.','The '+D.n+' will want that one back.','They are moving the chains with that kind of play.','You can see the plan taking shape.']);
 return[a,b]}
 let voiceOn=false;
@@ -762,15 +769,22 @@ let READ=null;const manualOn=()=>GM&&GM.manual!==false;
 function curFrame(){return VP.frames[Math.min(NF(),Math.round(T*NF()))]}
 function openness(f){if(!READ||READ.done)return null;const m={};READ.elig.forEach(i=>{const q=f.o[i];let d=1e9;f.d.forEach(p=>{const x=Math.hypot(p[0]-q[0],p[1]-q[1]);if(x<d)d=x});m[i]=d>26?'open':d>14?'tight':'covered'});READ.last=m;return m}
 const PLBL={X:'WR',Z:'WR',H:'Slot',Y:'Slot',TE:'TE',RB:'RB',FB:'FB'};
-function showThrow(P){const h=READ.elig.map(i=>{const k=P.o[i].k,nm=oName(GM.ty,k).split(' ').pop();return'<button data-i="'+i+'"><i class="od"></i>'+(PLBL[k]||P.o[i].l)+' '+esc(nm)+'</button>'}).join('')+'<button data-i="-1" class="away">Throw it away</button>';
+function showThrow(P){const h='<button data-i="-2" class="scr" id="scrBtn">Scramble <kbd>S</kbd></button>'+READ.elig.map((i,n)=>{const k=P.o[i].k,nm=oName(GM.ty,k).split(' ').pop();return'<button data-i="'+i+'"><i class="od"></i>'+(PLBL[k]||P.o[i].l)+' '+esc(nm)+(n<9?' <kbd>'+(n+1)+'</kbd>':'')+'</button>'}).join('')+'<button data-i="-1" class="away">Throw it away <kbd>A</kbd></button>';
 $('tbBtns').innerHTML=h;$('throwBar').hidden=false;$('skip').hidden=true}
 function hideThrow(){$('throwBar').hidden=true;$('skip').hidden=VIEW!=='play'?true:false;openFn=null;rateF=()=>1;tickHook=null;if(use3D)R3.setOpen(null)}
 function readTick(){if(!READ||READ.done)return;const f=curFrame();if(f.tk||f.h!==READ.qb){READ.done=true;hideThrow();return}
+if(READ.scr!==undefined&&f.o[READ.qb][1]<209){READ.done=true;hideThrow();booth(oName(GM.ty,'QB')+' is past the line. He has to keep running.','',false);return}
 const m=READ.last||{};document.querySelectorAll('#tbBtns button[data-i]').forEach(b=>{const i=+b.dataset.i;if(i<0)return;b.dataset.o=m[i]||''});
-if(simT>=1.25)throwAway()}
-function doThrow(i){if(!READ||READ.done)return;if(i<0)return throwAway();const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.12,simT);READ.done=true;hideThrow();
-const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:t,tgt:VP.o[i].k});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
-$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;booth(oName(GM.ty,'QB')+' lets it fly for '+oName(GM.ty,P2.o[i].k)+'…','',false)}
+if(simT>=1.25&&READ.scr===undefined)throwAway()}
+function doScramble(){if(!READ||READ.done||READ.scr!==undefined)return;const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.06,simT);READ.scr=t;
+const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:9,scr:t});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
+$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;const sb=$('scrBtn');if(sb){sb.disabled=true;sb.textContent='Scrambling…'}
+booth(oName(GM.ty,'QB')+' tucks it and takes off! You can still throw until he crosses the line.','',false)}
+function doThrow(i){if(!READ||READ.done)return;if(i===-2)return doScramble();if(i<0)return throwAway();const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.12,simT);READ.done=true;hideThrow();
+const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:t,tgt:VP.o[i].k,scr:READ.scr});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
+$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;booth(oName(GM.ty,'QB')+(READ.scr!==undefined?' throws on the run for ':' lets it fly for ')+oName(GM.ty,P2.o[i].k)+'…','',false)}
+document.addEventListener('keydown',e=>{if(!READ||READ.done||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();
+if(k==='s'){e.preventDefault();doScramble()}else if(k==='a'){e.preventDefault();throwAway()}else if(/^[1-9]$/.test(k)){const i=READ.elig[+k-1];if(i!==undefined){e.preventDefault();doThrow(i)}}});
 function throwAway(){if(!READ||READ.done)return;READ.done=true;hideThrow();stop();VP.r={type:'inc',y:0,dj:-1,broke:0,tj:-1,ci:-1};VP.res='Incomplete · thrown away';VP.throwAway=1;
 $('bantx').textContent=VP.res;$('ban3').textContent=VP.res;$('ban').setAttribute('opacity',1);$('ban3').classList.add('show');const f=onDone;onDone=null;if(f)setTimeout(f,900)}
 $('tbBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)doThrow(+b.dataset.i)});

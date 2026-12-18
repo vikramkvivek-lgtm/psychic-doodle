@@ -55,7 +55,7 @@ P.b[P.b.length-1].z=P.b[P.b.length-1].z??9;return P}
 function simulate(P,opt={}){const game=!!opt.game,rng=opt.rng||Math.random,dt=1/240,TMAX=game?4:2.4,qb=P.qb,pass=P.cat==='pass',rel=pass?P.b[0].z:0;
 const goalY=opt.goalY??-41,ownY=opt.ownY??1e9,cf=opt.cfg||{spd:1,intM:1,brk:.16};
 const D=DEF.map(d=>[d[1],d[2]]),mult=DEF.map(()=>game?(.9+rng()*.2)*cf.spd:1),stun={},broke={};const bS={};
-let cj=-1,hot=0,prevO=null,dyn=null,cv=[0,-1],tk=null,fin=null,endT=null,ov=null,decided=!game||!pass||!!P.fin,cq='';const fr=[];const LE=P.b[P.b.length-1];
+let scrSide=0,relPos=null,cj=-1,hot=0,prevO=null,dyn=null,cv=[0,-1],tk=null,fin=null,endT=null,ov=null,decided=!game||!pass||!!P.fin,cq='';const fr=[];const LE=P.b[P.b.length-1];
 const offPos=(i,T)=>{const o=P.o[i],p=o.p,lt=lastT(p);if(T<=lt||o.r!=='route'||p.length<2)return kf(p,T);
 const a=p[p.length-2],b=p[p.length-1];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const ex=Math.min(90,(T-lt)*SPD*.55);
 return[Math.max(10,Math.min(370,b[0]+dx*ex)),Math.max(-1e4,b[1]+dy*ex)]};
@@ -72,8 +72,10 @@ if(game&&pass&&!P.manual&&!tk&&!hot&&T>.16&&T<P.b[0].z&&hold&&hold.i===qb&&hold.
 const f=Math.max(.05,Math.min(.2,Math.hypot(B[0]-A[0],B[1]-A[1])/1100));P.b[0].z=T;LE.a=T+f;P.hotT=T}}}
 if(hold&&hold.s==='o'&&!tk){const i=hold.i,lt=lastT(P.o[i].p);const qbWait=i===qb&&pass&&T<P.b[0].z;
 const ca=P.b.length>1?LE.a:0,cur=O[i],threat=P.side!=='def'&&!(P.b.length>1&&i===qb)&&!qbWait&&T>ca+(P.b.length>1?.08:.3)&&DEF.some((d,j)=>{const ex=cur[0]-D[j][0],ey=cur[1]-D[j][1];return Math.hypot(ex,ey)<38&&ey>-4});
-if(dyn||threat||(!qbWait&&T>lt&&!(P.b.length>1&&i===qb))){if(!dyn)dyn=prevO?prevO[i].slice():O[i].slice();
-let dx=0,dy=-1;DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey);if(dd<70&&ey>-25){const w=(70-dd)/70;dx+=Math.sign(ex||1)*w*1.3}});
+if(dyn||threat||(i===qb&&P.scr!==undefined&&T>=P.scr)||(!qbWait&&T>lt&&!(P.b.length>1&&i===qb))){if(!dyn)dyn=prevO?prevO[i].slice():O[i].slice();
+let dx=0,dy=-1;if(i===qb&&P.scr!==undefined&&dyn[1]>214&&pass){if(scrSide===0){let l=0,r=0;D.forEach((p,j)=>{if(Math.hypot(p[0]-dyn[0],p[1]-dyn[1])<90){if(p[0]<dyn[0])l++;else r++}});scrSide=l<r?-1:l>r?1:(dyn[0]<190?-1:1)}
+dx=scrSide;dy=-.4;DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey)||1;if(dd<55){const w=(55-dd)/55*1.7;dx+=ex/dd*w;dy+=ey/dd*w}});dy=Math.min(dy,.15);if(Math.abs(dyn[0]-190)>95)dy=-1}
+else DEF.forEach((d,j)=>{if(stun[j]>T)return;const ex=dyn[0]-D[j][0],ey=dyn[1]-D[j][1],dd=Math.hypot(ex,ey);if(dd<70&&ey>-25){const w=(70-dd)/70;dx+=Math.sign(ex||1)*w*1.3}});
 if(dyn[0]<30)dx+=.6;if(dyn[0]>350)dx-=.6;const L=Math.hypot(dx,dy);dx/=L;dy/=L;dyn[0]+=dx*300*dt;dyn[1]+=dy*300*dt;cv=[dx*300,dy*300];O[i]=dyn.slice()}
 else if(prevO){cv=[(O[i][0]-prevO[i][0])/dt,(O[i][1]-prevO[i][1])/dt]}}
 if(tk){P.o.forEach((o,i)=>{O[i]=prevO[i].slice()});O[tk.h.i]=tk.h.s==='o'?tk.pos.slice():O[tk.h.i]}
@@ -81,7 +83,7 @@ else if(fin&&prevO){P.o.forEach((o,i)=>{O[i]=prevO[i].slice()})}
 let C=null;if(hold)C=hold.s==='o'?O[hold.i]:D[hold.i];
 let tg=C,fl=null;
 if(!hold&&!tk){if(ov&&ov.type==='inc'&&T>=ov.t){const A=kf(P.o[qb].p,rel),B=ov.R,ux=B[0]-A[0],uy=B[1]-A[1],L=Math.hypot(ux,uy)||1,f=Math.min(1,(T-ov.t)/.25);fl={g:[B[0]+ux/L*34*f,B[1]+uy/L*34*f],el:(1-f)*10+Math.sin(f*Math.PI)*8};tg=B}
-else{for(let i=0;i<b.length-1;i++){if(T>b[i].z&&T<b[i+1].a){const A=offPos(b[i].w,b[i].z),nx=b[i+1];const B=nx.dw!==undefined?kf(P.dk[nx.dw],nx.a):offPos(nx.w??nx.pbu,nx.a);
+else{for(let i=0;i<b.length-1;i++){if(T>b[i].z&&T<b[i+1].a){const A=b[i].w===qb&&relPos?relPos:offPos(b[i].w,b[i].z),nx=b[i+1];const B=nx.dw!==undefined?kf(P.dk[nx.dw],nx.a):offPos(nx.w??nx.pbu,nx.a);
 const f=(T-b[i].z)/(nx.a-b[i].z),d=Math.hypot(B[0]-A[0],B[1]-A[1]);fl={g:[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],el:Math.sin(f*Math.PI)*Math.min(45,d*.18)};tg=B}}
 const pe=b.find(e=>e.pbu!==undefined);if(pe&&T>=pe.a){const A=kf(P.o[qb].p,rel),B=offPos(pe.pbu,pe.a);const ux=(B[0]-A[0]),uy=(B[1]-A[1]),L=Math.hypot(ux,uy);const f=Math.min(1,(T-pe.a)/.25);
 fl={g:[B[0]+ux/L*34*f,B[1]+uy/L*34*f],el:(1-f)*10+Math.sin(f*Math.PI)*8};tg=fl.g}}}
@@ -90,12 +92,12 @@ DEF.forEach((d,j)=>{if(o.ol&&d[3]!=='d'&&d[3]!=='l')return;const dd=Math.hypot(D
 const st=bS[i];if(st.j>=0){const q=D[st.j],vx=q[0]-st.pos[0],vy=q[1]-st.pos[1],dd=Math.hypot(vx,vy);if(dd>17&&dd<70){const m=Math.min(dd-17,240*dt);st.pos[0]+=vx/dd*m;st.pos[1]+=vy/dd*m}if(o.ol)st.pos[1]=Math.max(st.pos[1],pass?214:165);if(dd<23)held.add(st.j)}O[i]=st.pos.slice()});
 if(tk||fin)Object.keys(bS).forEach(i=>O[i]=prevO[i].slice());
 const blk=P.o.map((o,i)=>o.r==='blk'&&T<=lastT(o.p)?O[i]:null).filter(Boolean),rec=P.o.map((o,i)=>o.r==='route'?O[i]:null).filter(Boolean);
-const released=!(hold&&hold.s==='o'&&hold.i===qb)||T>=(P.sc??9);
+const released=!(hold&&hold.s==='o'&&hold.i===qb)||T>=(P.sc??9);const scrOn=P.scr!==undefined&&T>=P.scr&&hold&&hold.s==='o'&&hold.i===qb,qbPast=scrOn&&O[qb][1]<209;
 DEF.forEach((d,j)=>{const c=D[j];if(tk||fin){if(tk&&j===tk.j){const q=tk.pos;c[0]+=(q[0]+6-c[0])*.2;c[1]+=(q[1]-4-c[1])*.2}return}
 const kk=P.dk[j];if(kk&&T<=lastT(kk)){const q=kf(kk,T);c[0]=q[0];c[1]=q[1]}
 else if(hold&&hold.s==='d'&&hold.i===j){if(ov){let dx=0,dy=1;O.forEach(q=>{const ex=c[0]-q[0],ey=c[1]-q[1],dd=Math.hypot(ex,ey);if(dd<60&&ey<25)dx+=Math.sign(ex||1)*(60-dd)/60*1.2});if(c[0]<30)dx+=.6;if(c[0]>350)dx-=.6;const L=Math.hypot(dx,dy);c[0]+=dx/L*270*dt;c[1]+=dy/L*270*dt}}
 else if(T>=.05&&!(stun[j]>T)){const t=d[3],s=[d[1],d[2]];let to,sp;
-if(!released){if(kk){let best=null,bd=55;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[c[0]+(best[0]-c[0])*.3,c[1]+(best[1]-c[1])*.3]:c.slice();sp=60}
+const relJ=released||(scrOn&&(t==='d'||t==='l'||qbPast));if(!relJ){if(kk){let best=null,bd=55;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[c[0]+(best[0]-c[0])*.3,c[1]+(best[1]-c[1])*.3]:c.slice();sp=60}
 else if(P.dm[j]!==undefined){const m=O[P.dm[j]];to=[m[0]+(m[0]<190?9:-9),m[1]-6];sp=310}
 else if(t==='d'||(P.rush&&P.rush.includes(j))){to=O[qb];sp=t==='d'?110:150}else if(t==='l'){to=pass?[s[0],s[1]-26]:[s[0]+((C||O[qb])[0]-s[0])*.35,s[1]+8];sp=120}
 else{let best=null,bd=110;rec.forEach(r=>{const dd=Math.hypot(r[0]-c[0],r[1]-c[1]);if(dd<bd){bd=dd;best=r}});to=best?[best[0],best[1]-(t==='c'?22:45)]:[s[0],s[1]-(pass?20:-6)];sp=pass?300:90}}
@@ -108,7 +110,7 @@ if(tk&&!endT)endT=tk.T+.14;
 let bp,bel=0,bsh=0;if(fl){bp=fl.g;bel=fl.el;bsh=1}else if(hold){const q=hold.s==='o'?O[hold.i]:D[hold.i];bp=[q[0]+9,q[1]-8]}else bp=[0,0];
 fr.push({o:O.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),d:D.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),b:[+bp[0].toFixed(1),+(bp[1]-bel).toFixed(1),+bp[0].toFixed(1),+bp[1].toFixed(1),bsh],
 h:hold?(hold.s==='o'?hold.i:-2-hold.i):-1,tk:tk?{i:tk.h.i,s:tk.h.s,j:tk.j,age:T-tk.T}:null,st:Object.keys(stun).filter(j=>stun[j]>T).map(Number)});
-prevO=O;
+if(!relPos&&pass&&P.b.length>1&&T>=P.b[0].z&&prevO)relPos=prevO[qb].slice();prevO=O;
 if(!fin&&!tk&&hold&&hold.s==='o'&&C){if(C[1]<goalY-7){fin='td';endT=T}else if(C[0]<5||C[0]>375){fin='oob';endT=T}}
 if(!fin&&ov&&ov.type==='int'&&T>=ov.t+ov.dur){fin='int';endT=T}
 if(!fin&&ov&&ov.type==='inc'&&T>=ov.t+.32){fin='inc';endT=T}
@@ -116,7 +118,7 @@ if(!fin&&P.fin==='int'&&T>=P.b[1].z){fin='int';endT=T}
 if(!fin&&P.fin==='pbu'&&T>=P.b[1].z){fin='pbu';endT=T}
 if(endT!==null&&T>=endT)break;if(T>=TMAX){fin=fin||'time';break}}
 const lf=fr[fr.length-1],yd=n=>Math.abs(n)+' yard'+(Math.abs(n)===1?'':'s');let res='',r={};
-if(tk){const q=tk.pos;const y=Math.round((209-q[1])/10);const sack=tk.h.i===qb&&pass&&tk.T<P.b[0].z+.01;
+if(tk){const q=tk.pos;const y=Math.round((209-q[1])/10);const sack=tk.h.i===qb&&pass&&tk.T<P.b[0].z+.01&&q[1]>=208;
 if(q[1]>ownY){r={type:'safety',y};res='Safety'}else{r={type:sack?'sack':'tackle',y};
 res=sack?'Sack · loss of '+yd(y):(y>0?(pass?'Catch, tackled · ':'Tackled · gain of ')+yd(y):y===0?'Tackled · no gain':'Tackled for a loss of '+yd(y));}}
 else if(fin==='td'){r={type:'td',y:Math.round((209-goalY)/10)};res='Touchdown'}
@@ -128,7 +130,7 @@ r.dj=ov?(ov.j??cj):cj;r.broke=Object.keys(broke).length;r.tj=tk?tk.j:-1;r.ci=tk?
 function makeSnap(oi,di,ball,togo,rng,cfg,mo){cfg=cfg||{spd:1,intM:1,brk:.16,pick:.6};const base=JSON.parse(JSON.stringify(OFF[oi])),dc=DEFS[di];
 const dk=JSON.parse(JSON.stringify(dc.dk||{})),rush=[];rng=rng||Math.random;
 for(const j in dk){const k=dk[j],e=k[k.length-1];if(typeof e[0]==='string'&&e[0]==='QB'&&rng()<cfg.pick){dk[j]=k.slice(0,2);rush.push(+j)}}
-const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};if(mo){delete P.yac;P.rel=mo.rel;if(mo.tgt)P.tgt=mo.tgt;P.manual=1}
+const P={...base,dk:{...(base.dk||{}),...dk},dm:{...(dc.dm||{})},dcall:dc.n,rush};if(mo){delete P.yac;P.rel=mo.rel;if(mo.tgt)P.tgt=mo.tgt;if(mo.scr!==undefined)P.scr=mo.scr;P.manual=1}
 return simulate(finalize(P),{game:1,rng,cfg,goalY:209-(100-ball)*10,ownY:209+ball*10,togo})}
 const OFF=RAW.map(r=>r.mir!==undefined?mir(RAW[r.mir],r):r);
 const PLAYS=[...OFF.map(r=>simulate(finalize(r))),...DEFS.map(dp=>{const base=OFF.find(r=>r.n===dp.vs);const c=JSON.parse(JSON.stringify(base));

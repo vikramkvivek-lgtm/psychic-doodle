@@ -83,6 +83,9 @@ select{font:500 15px Barlow,sans-serif;min-height:44px;border-radius:10px;border
 .tb-h{display:block;font:600 18px "Barlow Condensed",sans-serif;margin-bottom:8px}.tb-h small{font:400 13px Barlow,sans-serif;color:var(--mute)}
 #tbBtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #tbBtns button{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:600}
+#tbBtns .scr{grid-column:1/-1;justify-content:center;background:var(--acc);color:var(--card);border-color:var(--acc);font-size:17px}#tbBtns .scr:disabled{opacity:.6}
+#tbBtns kbd{margin-left:auto;font:500 11px Barlow,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}#tbBtns .scr kbd{color:inherit;border-color:currentColor;margin-left:8px}
+@media(hover:none){#tbBtns kbd{display:none}}
 #tbBtns .od{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}
 #tbBtns button[data-o=open] .od{background:#1D9E75}#tbBtns button[data-o=tight] .od{background:#EF9F27}#tbBtns button[data-o=covered] .od{background:#E24B4A}
 #tbBtns button[data-o=open]{border-color:#1D9E75}#tbBtns .away{color:var(--mute);justify-content:center}
@@ -134,7 +137,7 @@ button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}b
 <g id="ban" opacity="0" style="transition:opacity .3s"><rect x="40" y="-100" width="300" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517"/><text id="bantx" x="190" y="-76" text-anchor="middle" dominant-baseline="central" fill="#633806" font-size="18" font-weight="600" font-family="Barlow Condensed,sans-serif"></text></g>
 </svg>
 </div>
-<div class="throwbar" id="throwBar" hidden><span class="tb-h">Throw to <small>(or tap a receiver on the field)</small></span><div id="tbBtns"></div></div>
+<div class="throwbar" id="throwBar" hidden><span class="tb-h">Scramble or throw <small>(or tap a receiver on the field)</small></span><div id="tbBtns"></div></div>
 <div class="booth" id="booth"><div><p id="pbp">Pick a team and kick off.</p><p id="clr"></p></div><button id="voice" aria-pressed="false">Voice off</button></div>
 <p class="gres" id="gRes"></p>
 <div class="ctrl">

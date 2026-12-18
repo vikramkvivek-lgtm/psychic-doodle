@@ -26,7 +26,8 @@ const tk=r.tj>=0?dName(dt,r.tj):null,dj=r.dj>=0?dName(dt,r.dj):null,y=r.y,ya=Mat
 if(r.type==='td')a=caught?pk([q+' fires to '+car+'... touchdown! '+y+' yards.',car+' hauls it in and takes it the distance. Touchdown, '+O.n+'!']):pk([car+' takes it in! A '+y+'-yard touchdown run.',car+' finds the seam and he is gone. Touchdown!']);
 else if(r.type==='sack')a=pk([tk+' gets home! '+q+' goes down for a loss of '+ya+'.',q+' has nowhere to go and '+tk+' drops him. Sack.']);
 else if(r.type==='int')a=pk(['Picked off! '+dj+' jumps the route and the '+D.n+' take over.','Intercepted by '+dj+'! '+q+' never saw him.']);
-else if(P.throwAway)a=q+' has nothing open and throws it away.';else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
+else if(P.throwAway)a=q+' has nothing open and throws it away.';
+else if(P.scr!==undefined&&r.ci===P.qb&&r.type!=='sack')a=y>0?pk([q+' scrambles for '+y+'!',q+' escapes the pocket and picks up '+y+'.']):q+' tries to scramble but '+(tk||'the defense')+' runs him down.';else if(r.type==='inc')a=/drop/.test(P.res)?q+' puts it right on '+rec+' and he drops it.':pk([q+' looks for '+rec+'... broken up by '+dj+'.',dj+' gets a hand in there. Incomplete.']);
 else if(r.type==='safety')a=car+' is dragged down in the end zone. That is a safety.';
 else if(r.type==='oob')a=car+' picks up '+y+' and gets out of bounds.';
 else if(caught)a=y>=15?pk([q+' connects with '+car+'! '+y+' yards before '+tk+' brings him down.',car+' makes the grab and turns it upfield for '+y+'.']):q+' hits '+car+' for '+y+'. '+(tk?tk+' makes the tackle.':'');
@@ -35,7 +36,7 @@ else a=y>=15?car+' breaks into the open! '+y+' yards before '+tk+' drags him dow
 const BL=[3,6,7,9],RD=[8,10,11],gain=['tackle','oob','td'].includes(r.type);
 if(r.broke&&gain&&y>3)b='He shook off a tackle there. That is effort.';
 else if(r.type==='sack'&&BL.includes(c.di))b='They brought the pressure and nobody picked it up.';
-else if(P.throwAway)b='Smart decision. Live to play another down.';else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
+else if(P.throwAway)b='Smart decision. Live to play another down.';else if(P.scr!==undefined&&r.ci===P.qb&&gain&&y>=5)b='Nothing open downfield, so he used his legs. That is a weapon.';else if(P.scr!==undefined&&r.type==='sack')b='He tried to escape, but the pressure got there first.';else if(r.type==='int')b='You cannot throw into that coverage. Big momentum swing.';
 else if(r.type==='td')b=pk(['What a call. The '+O.n+' had them right where they wanted them.','The crowd here at '+c.st.name+' is on its feet.']);
 else if(gain&&c.down===3&&y>=c.togo)b='Huge conversion on third down. That keeps the drive alive.';
 else if(gain&&y>=20)b='That is a chunk play, and it flips the field.';
@@ -45,6 +46,7 @@ else if(gain&&BL.includes(c.di)&&y>=8)b='They blitzed and the ball got out quick
 else if(c.st.wx==='snow'&&Math.random()<.35)b='Footing is tricky out here in the snow.';
 else if(c.st.wx==='rain'&&Math.random()<.35)b='Wet ball tonight. Ball security is everything.';
 else if(gain&&c.ball+y>=80&&c.ball<80)b='And now the '+O.n+' are in the red zone.';
+else if(!gain||y<=0)b=pk(['Credit the defense on that one.','That one goes to the '+D.n+'.','They will need a better call next down.']);
 else b=pk(['Good execution up front.','Nothing fancy, just sound football.','The '+D.n+' will want that one back.','They are moving the chains with that kind of play.','You can see the plan taking shape.']);
 return[a,b]}
 let voiceOn=false;
@@ -129,15 +131,22 @@ let READ=null;const manualOn=()=>GM&&GM.manual!==false;
 function curFrame(){return VP.frames[Math.min(NF(),Math.round(T*NF()))]}
 function openness(f){if(!READ||READ.done)return null;const m={};READ.elig.forEach(i=>{const q=f.o[i];let d=1e9;f.d.forEach(p=>{const x=Math.hypot(p[0]-q[0],p[1]-q[1]);if(x<d)d=x});m[i]=d>26?'open':d>14?'tight':'covered'});READ.last=m;return m}
 const PLBL={X:'WR',Z:'WR',H:'Slot',Y:'Slot',TE:'TE',RB:'RB',FB:'FB'};
-function showThrow(P){const h=READ.elig.map(i=>{const k=P.o[i].k,nm=oName(GM.ty,k).split(' ').pop();return'<button data-i="'+i+'"><i class="od"></i>'+(PLBL[k]||P.o[i].l)+' '+esc(nm)+'</button>'}).join('')+'<button data-i="-1" class="away">Throw it away</button>';
+function showThrow(P){const h='<button data-i="-2" class="scr" id="scrBtn">Scramble <kbd>S</kbd></button>'+READ.elig.map((i,n)=>{const k=P.o[i].k,nm=oName(GM.ty,k).split(' ').pop();return'<button data-i="'+i+'"><i class="od"></i>'+(PLBL[k]||P.o[i].l)+' '+esc(nm)+(n<9?' <kbd>'+(n+1)+'</kbd>':'')+'</button>'}).join('')+'<button data-i="-1" class="away">Throw it away <kbd>A</kbd></button>';
 $('tbBtns').innerHTML=h;$('throwBar').hidden=false;$('skip').hidden=true}
 function hideThrow(){$('throwBar').hidden=true;$('skip').hidden=VIEW!=='play'?true:false;openFn=null;rateF=()=>1;tickHook=null;if(use3D)R3.setOpen(null)}
 function readTick(){if(!READ||READ.done)return;const f=curFrame();if(f.tk||f.h!==READ.qb){READ.done=true;hideThrow();return}
+if(READ.scr!==undefined&&f.o[READ.qb][1]<209){READ.done=true;hideThrow();booth(oName(GM.ty,'QB')+' is past the line. He has to keep running.','',false);return}
 const m=READ.last||{};document.querySelectorAll('#tbBtns button[data-i]').forEach(b=>{const i=+b.dataset.i;if(i<0)return;b.dataset.o=m[i]||''});
-if(simT>=1.25)throwAway()}
-function doThrow(i){if(!READ||READ.done)return;if(i<0)return throwAway();const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.12,simT);READ.done=true;hideThrow();
-const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:t,tgt:VP.o[i].k});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
-$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;booth(oName(GM.ty,'QB')+' lets it fly for '+oName(GM.ty,P2.o[i].k)+'…','',false)}
+if(simT>=1.25&&READ.scr===undefined)throwAway()}
+function doScramble(){if(!READ||READ.done||READ.scr!==undefined)return;const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.06,simT);READ.scr=t;
+const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:9,scr:t});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
+$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;const sb=$('scrBtn');if(sb){sb.disabled=true;sb.textContent='Scrambling…'}
+booth(oName(GM.ty,'QB')+' tucks it and takes off! You can still throw until he crosses the line.','',false)}
+function doThrow(i){if(!READ||READ.done)return;if(i===-2)return doScramble();if(i<0)return throwAway();const f=curFrame();if(f.tk||f.h!==READ.qb)return;const t=Math.max(.12,simT);READ.done=true;hideThrow();
+const P2=makeSnap(READ.oi,READ.di,READ.ball,READ.togo0,mulberry(READ.seed),READ.cfg,{rel:t,tgt:VP.o[i].k,scr:READ.scr});P2.diIdx=READ.di;VP=P2;simT=t;T=simT/endT();
+$('bantx').textContent=P2.res;$('ban3').textContent=P2.res;booth(oName(GM.ty,'QB')+(READ.scr!==undefined?' throws on the run for ':' lets it fly for ')+oName(GM.ty,P2.o[i].k)+'…','',false)}
+document.addEventListener('keydown',e=>{if(!READ||READ.done||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();
+if(k==='s'){e.preventDefault();doScramble()}else if(k==='a'){e.preventDefault();throwAway()}else if(/^[1-9]$/.test(k)){const i=READ.elig[+k-1];if(i!==undefined){e.preventDefault();doThrow(i)}}});
 function throwAway(){if(!READ||READ.done)return;READ.done=true;hideThrow();stop();VP.r={type:'inc',y:0,dj:-1,broke:0,tj:-1,ci:-1};VP.res='Incomplete · thrown away';VP.throwAway=1;
 $('bantx').textContent=VP.res;$('ban3').textContent=VP.res;$('ban').setAttribute('opacity',1);$('ban3').classList.add('show');const f=onDone;onDone=null;if(f)setTimeout(f,900)}
 $('tbBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)doThrow(+b.dataset.i)});
